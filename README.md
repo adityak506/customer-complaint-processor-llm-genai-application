@@ -144,6 +144,15 @@ OPENAI_API_KEY=sk-...your-key-here...
 > MODEL_NAME=gpt-4o
 > ```
 
+### Vercel Deployment
+
+The Vercel entrypoint is configured as `api:app` in `pyproject.toml`. Add
+`OPENAI_API_KEY` in the Vercel project’s Environment Variables settings; Vercel
+does not use your local `.env` file. Runtime uploads, outputs, and logs are
+written under `/tmp/customer-complaint-processor`, which is temporary and not
+durable across function instances. Use persistent storage if these files need
+to remain available after processing.
+
 ### 5. Add Complaint Documents
 
 Place your complaint files in the `data/` folder. Supported formats:

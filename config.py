@@ -1,5 +1,6 @@
 import os
 import logging
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -8,8 +9,13 @@ load_dotenv()
 
 # Base & Directory Paths
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
-OUTPUT_DIR = BASE_DIR / "output"
+RUNTIME_DIR = (
+    Path(tempfile.gettempdir()) / "customer-complaint-processor"
+    if os.getenv("VERCEL") == "1"
+    else BASE_DIR
+)
+DATA_DIR = RUNTIME_DIR / "data"
+OUTPUT_DIR = RUNTIME_DIR / "output"
 
 STRUCTURED_DIR = OUTPUT_DIR / "structured_data"
 EMAILS_DIR = OUTPUT_DIR / "customer_emails"
@@ -26,7 +32,7 @@ TEMPERATURE_EXTRACTION = 0.0
 TEMPERATURE_GENERATION = 0.2
 
 # Centralized Logging Setup
-LOGS_DIR = BASE_DIR / "logs"
+LOGS_DIR = RUNTIME_DIR / "logs"
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
 _formatter = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s")
