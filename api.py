@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, File, UploadFile, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from config import OPENAI_API_KEY, OUTPUT_DIR, STRUCTURED_DIR, SUPPORTED_FORMATS
 from main import process_file, run_batch, setup_directories
@@ -24,6 +24,11 @@ app = FastAPI(
     description="LangChain + OpenAI pipeline exposed as a REST API.",
     version="1.0.0",
 )
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/docs")
 
 
 # ── Health ────────────────────────────────────────────────────────────────────
@@ -95,7 +100,7 @@ async def process_batch(files: list[UploadFile] = File(...)):
     summary = {}
     if report_path.exists():
         df = pd.read_csv(report_path)
-        summary = df.to_dict(orient="records")
+        summary = df.astype(object).where(pd.notna(df), None).to_dict(orient="records")
 
     return {
         "skipped": skipped,

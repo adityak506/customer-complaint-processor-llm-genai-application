@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+!.env.example
+adityaenv/
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+output/
+logs/
+*.log
+data/
+*.pptx
+~$*
